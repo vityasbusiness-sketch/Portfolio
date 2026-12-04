@@ -349,6 +349,13 @@
     .depoimento .avatar { width: 44px; height: 44px; border-radius: 50%; flex: none; background: linear-gradient(140deg, var(--creme-2), var(--azul)); }
     .depoimento figcaption b { display: block; font-weight: 600; }
     .depoimento figcaption span { color: var(--tinta-suave); }
+    .ver-print { margin-left: auto; flex: none; background: none; border: 0; border-bottom: 1px solid currentColor; padding: 6px 0; font: inherit; font-size: .85rem; font-weight: 600; color: var(--azul); cursor: pointer; white-space: nowrap; }
+    .ver-print:hover { color: var(--tinta); }
+    .card-print { position: relative; width: min(92vw, 460px); }
+    .card-print .fechar { top: -52px; right: 0; background: var(--bege); }
+    .moldura-print { max-height: calc(100vh - 140px); overflow-y: auto; background: #0c0f14; border-radius: var(--raio-g); padding: 12px; }
+    .moldura-print img { width: 100%; display: block; border-radius: var(--raio); }
+    .legenda-print { margin: 12px auto 0; width: fit-content; padding: 6px 14px; border-radius: 999px; background: var(--papel); color: var(--tinta); font-size: .85rem; font-weight: 600; }
 
     /* ============ 7. CONTATO ============ */
     .contato { background: var(--azul); color: #fff; }
@@ -1425,6 +1432,15 @@
     </div>
   </div>
 
+  <!-- ============ PRINT DO DEPOIMENTO (abre ao clicar em "ver o print") ============ -->
+  <div class="fundo-modal" id="fundoPrint" aria-hidden="true">
+    <div class="card-print" role="dialog" aria-modal="true" aria-label="Print do depoimento">
+      <button class="fechar" id="fecharPrint" type="button" aria-label="Fechar print">×</button>
+      <div class="moldura-print"><img id="imgPrint" alt=""></div>
+      <p class="legenda-print" id="legendaPrint"></p>
+    </div>
+  </div>
+
   <script>
     /* =====================================================================
        SEUS DADOS: edite aqui, sem mexer no HTML.
@@ -1606,14 +1622,15 @@
 
     // Depoimentos, na ordem em que aparecem. Os dois primeiros ficam visíveis no computador;
     // o resto aparece pelas setas. Os mais estratégicos (roteiro, briefing, resultado) vêm primeiro.
+    // print: imagem da conversa original (em fotos/prints/). Quando tem, o card ganha "ver o print" e abre a imagem por cima.
     const depoimentos = [
       { texto: "Ótima construção do roteiro, com uma abordagem natural e criativa. Adoramos os takes externos! O conteúdo ficou natural, dinâmico e super alinhado ao briefing.", nome: "Domidona", nicho: "Moda" },
-      { texto: "Era um vídeo desse mesmo que estava imaginando, ficou muito bom de verdade. Até a qualidade do brilho ficou top. Esse vídeo vai ser um dos que vão bombar mesmo no patrocínio.", nome: "Bombado", nicho: "Gastronomia" },
-      { texto: "Foi muito positivo. O vídeo ficou exatamente como eu gostaria. Trazer a pegada família, seu roteiro foi muito bem escrito, apresentou a fachada, mostrou detalhes, falou de pontos positivos.", nome: "Camarão na Telha", nicho: "Gastronomia" },
+      { texto: "Era um vídeo desse mesmo que estava imaginando, ficou muito bom de verdade. Até a qualidade do brilho ficou top. Esse vídeo vai ser um dos que vão bombar mesmo no patrocínio.", nome: "Bombado", nicho: "Gastronomia", print: "fotos/prints/bombado.webp" },
+      { texto: "Foi muito positivo. O vídeo ficou exatamente como eu gostaria. Trazer a pegada família, seu roteiro foi muito bem escrito, apresentou a fachada, mostrou detalhes, falou de pontos positivos.", nome: "Camarão na Telha", nicho: "Gastronomia", print: "fotos/prints/camarao.webp" },
       { texto: "Oi Yasmin, bom dia. Ficou muito bom, gostei demais. Espero estender nossa parceria com conteúdos futuros. Parabéns pelo seu trabalho!", nome: "DeliCookies", nicho: "Gastronomia" },
-      { texto: "Passando pra agradecer o trabalho, muito bom, gostei de verdade. Gosto dessas coisas não tão enfeitadas, mas também com um toquezinho de capricho.", nome: "Matutos", nicho: "Gastronomia" },
+      { texto: "Passando pra agradecer o trabalho, muito bom, gostei de verdade. Gosto dessas coisas não tão enfeitadas, mas também com um toquezinho de capricho.", nome: "Matutos", nicho: "Gastronomia", print: "fotos/prints/matutos.webp" },
       { texto: "Amei o conteúdo, Yasmin. Sempre achei os vídeos super interessantes, já acompanho tem um tempo e vejo que dão muitos resultados.", nome: "Maná · Fábrica de Sushi", nicho: "Gastronomia" },
-      { texto: "Gratidão pelo registro, somos gratos por tanto carinho em mostrar nossa loja e nossos produtos! E parabéns pela estética do vídeo, ficou incrível.", nome: "Cookitos", nicho: "Gastronomia" }
+      { texto: "Gratidão pelo registro, somos gratos por tanto carinho em mostrar nossa loja e nossos produtos! E parabéns pela estética do vídeo, ficou incrível.", nome: "Cookitos", nicho: "Gastronomia", print: "fotos/prints/cookitos.webp" }
     ];
 
 
@@ -1975,8 +1992,34 @@
 
     // Depoimentos
     document.getElementById("listaDepoimentos").innerHTML = depoimentos.map(d =>
-      `<li><figure class="depoimento"><blockquote>${esc(d.texto)}</blockquote><figcaption><span class="avatar" aria-hidden="true"></span><div><b>${esc(d.nome)}</b><span>${esc(d.nicho)}</span></div></figcaption></figure></li>`
+      `<li><figure class="depoimento"><blockquote>${esc(d.texto)}</blockquote><figcaption><span class="avatar" aria-hidden="true"></span><div><b>${esc(d.nome)}</b><span>${esc(d.nicho)}</span></div>${d.print ? `<button class="ver-print" type="button" data-print="${esc(d.print)}" data-nome="${esc(d.nome)}">ver o print ↗</button>` : ""}</figcaption></figure></li>`
     ).join("");
+
+    // Print do depoimento
+    const fundoPrint = document.getElementById("fundoPrint");
+    const imgPrint = document.getElementById("imgPrint");
+    let botaoPrint = null;
+    function abrePrint(botao) {
+      botaoPrint = botao;
+      imgPrint.src = botao.dataset.print;
+      imgPrint.alt = "Print da mensagem de " + botao.dataset.nome;
+      document.getElementById("legendaPrint").textContent = botao.dataset.nome;
+      fundoPrint.classList.add("aberto");
+      fundoPrint.setAttribute("aria-hidden", "false");
+      document.getElementById("fecharPrint").focus();
+    }
+    function fechaPrint() {
+      fundoPrint.classList.remove("aberto");
+      fundoPrint.setAttribute("aria-hidden", "true");
+      if (botaoPrint) botaoPrint.focus();
+    }
+    const printAberto = () => fundoPrint.classList.contains("aberto");
+    document.getElementById("listaDepoimentos").addEventListener("click", e => {
+      const botao = e.target.closest(".ver-print");
+      if (botao) abrePrint(botao);
+    });
+    document.getElementById("fecharPrint").addEventListener("click", fechaPrint);
+    fundoPrint.addEventListener("click", e => { if (e.target === fundoPrint) fechaPrint(); });
 
     // Setas do carrossel de depoimentos
     const listaDep = document.getElementById("listaDepoimentos");
@@ -2071,7 +2114,8 @@
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        if (videoAberto()) fechaVideo();
+        if (printAberto()) fechaPrint();
+        else if (videoAberto()) fechaVideo();
         else if (botaoMenu.getAttribute("aria-expanded") === "true") { alternaMenu(false); botaoMenu.focus(); }
       }
     });
